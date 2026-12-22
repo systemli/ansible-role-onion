@@ -22,6 +22,8 @@
     mode: "0700"
     state: directory
   with_dict: "{{ onion_services }}"
+  loop_control:
+    label: "{{ item.key }}"
   when: item.value.onion_state|default('present') == 'present'
   notify: Restart tor
 
@@ -43,6 +45,8 @@
     mode: "0600"
     backup: true
   with_dict: "{{ onion_services }}"
+  loop_control:
+    label: "{{ item.key }}"
   when:
     - item.value.onion_hostname|default(None) != None
     - item.value.onion_state|default('present') == 'present'
@@ -54,6 +58,8 @@
     executable: /bin/bash
     creates: "/var/lib/tor/{{ item.key }}/hs_ed25519_public_key"
   with_dict: "{{ onion_services }}"
+  loop_control:
+    label: "{{ item.key }}"
   when:
     - item.value.onion_public_key_b64encoded|default('') != ''
     - item.value.onion_state|default('present') == 'present'
@@ -66,6 +72,8 @@
     group: debian-tor
     mode: "0600"
   with_dict: "{{ onion_services }}"
+  loop_control:
+    label: "{{ item.key }}"
   when:
     - item.value.onion_public_key_b64encoded|default('') != ''
     - item.value.onion_state|default('present') == 'present'
@@ -76,6 +84,7 @@
     executable: /bin/bash
     creates: "/var/lib/tor/{{ item.key }}/hs_ed25519_secret_key"
   with_dict: "{{ onion_services }}"
+  no_log: true
   when:
     - item.value.onion_secret_key_b64encoded|default('') != ''
     - item.value.onion_state|default('present') == 'present'
@@ -88,6 +97,8 @@
     group: debian-tor
     mode: "0600"
   with_dict: "{{ onion_services }}"
+  loop_control:
+    label: "{{ item.key }}"
   when:
     - item.value.onion_secret_key_b64encoded|default('') != ''
     - item.value.onion_state|default('present') == 'present'
@@ -98,6 +109,8 @@
     mode: "0700"
     state: absent
   with_dict: "{{ onion_services }}"
+  loop_control:
+    label: "{{ item.key }}"
   when: item.value.onion_state|default('present') == "absent"
 
 # The hostname file won't be created until the tor service
@@ -109,6 +122,8 @@
   ansible.builtin.wait_for:
     path: "/var/lib/tor/{{ item.key }}/hostname"
   with_dict: "{{ onion_services }}"
+  loop_control:
+    label: "{{ item.key }}"
   when: item.value.onion_state|default('present') != "absent"
 
 - name: Read onion url
@@ -116,6 +131,8 @@
   register: onion_hostname_results
   changed_when: false
   with_dict: "{{ onion_services }}"
+  loop_control:
+    label: "{{ item.key }}"
   when:
     - not item.value.onion_hostname|default(false)
     - item.value.onion_state|default('present') != "absent"
@@ -125,6 +142,8 @@
   register: onion_v3_secret_key_results
   changed_when: false
   with_dict: "{{ onion_services }}"
+  loop_control:
+    label: "{{ item.key }}"
   when:
     - not item.value.onion_secret_key_b64encoded|default(false)
     - item.value.onion_state|default('present') != "absent"
@@ -134,6 +153,8 @@
   register: onion_v3_public_key_results
   changed_when: false
   with_dict: "{{ onion_services }}"
+  loop_control:
+    label: "{{ item.key }}"
   when:
     - not item.value.onion_public_key_b64encoded|default(false)
     - item.value.onion_state|default('present') != "absent"
